@@ -1,0 +1,31 @@
+##############################
+#      Global Properties     #
+##############################
+
+application:
+  name: "x-sfhc-v1" #pom > artifactId
+  version: "1.0.0"  #pom > version
+  
+  
+
+##############################
+#      Global Constants      #
+##############################
+
+
+log:
+  category: "com.telstra.mulesoft"
+  
+api:
+  resource: ""
+  
+  
+until:
+  retries: "3"
+  millisBetweenRetries: "5000"
+
+reconnection:
+  attempts: "3"
+  frequency: "5000"
+
+  

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <flow name="x-tech-integrations-v1-main">
+        <http:listener config-ref="x-tech-integrations-v1-httpListenerConfig" path="${https.path}">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+		<apikit:router config-ref="x-tech-integrations-v1-config" />
+		<error-handler ref="api-kit-error-handler" />
+    </flow>
+    <flow name="post:\backchannel_logout:application\x-www-form-urlencoded:x-tech-integrations-v1-config">
+        <set-variable value="#[flow.name]" doc:name="Set Flow Name" doc:id="6be8d3a1-c9b4-45be-8843-7d0a2dfb3d54" variableName="lf_flowName"/>
+		<flow-ref doc:name="entry-logger-flow" doc:id="7688e4f0-e7ce-40d3-9e1e-ad46c636f641" name="entry-logger-flow"/>
+		<ee:transform doc:name="payload into json" doc:id="9564087f-7627-4fc9-82e8-9b3563035975" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="userSessionFlow" doc:id="2b9e634a-18f9-4b35-8bf0-eab417654628" name="userSessionFlow"/>
+		<ee:transform doc:name="Set Response Paylaod">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"status": "Success"
+}]]></ee:set-payload>
+            </ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="lf_logMessage" ><![CDATA["Successfully invalidated the token for the sid: " ++ vars.inputPayload.sid default null]]></ee:set-variable>
+			</ee:variables>
+        </ee:transform>
+		<flow-ref doc:name="exit-logger-flow" doc:id="c14e95ee-5081-4f0a-b42a-8d259fa18147" name="exit-logger-flow"/>
+    </flow>
+</mule>

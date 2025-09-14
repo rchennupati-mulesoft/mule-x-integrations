@@ -1,0 +1,33 @@
+#####################################
+#  Application Properties           #
+#####################################
+
+# HTTP Listener config for API KIT
+https:
+  host: "0.0.0.0"
+  port: "8081"
+  path: "/api/*"
+  
+
+  
+  
+# s-spine-pds system api configuration
+s-spine-auth:
+  http:
+    host: "thuk-sv-spine-auth-v1-qa-khs94p.internal-wvoocl.gbr-e1.cloudhub.io"
+    port: "443"
+    basePath: "/api"
+    retryCount: "2"
+    retryInterval: "5000"
+  deleteToken:
+    requestTimeout: "60000"
+    method: "DELETE"
+    resourcePath: "/invalidate-token/{id}"
+    
+salesforce-config:
+  principal: "ahmada.abdullah@salesforce.com.rosalind.thdev"
+  tokenEndpoint: "https://test.salesforce.com/services/oauth2/token"
+  audienceUrl: "https://test.salesforce.com"
+  keyStorePath: "config/qa/certs/th-uk-mule-sfhc-keystore-non-prod.jks"
+  
+  

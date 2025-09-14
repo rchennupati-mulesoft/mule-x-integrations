@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+	<flow name="userSessionFlow" doc:id="8a48b3a2-1e47-41ad-bd48-d204396ba5a9" >
+		<ee:transform doc:name="extracting the token" doc:id="fa94a2de-6d0b-4cd8-9757-f352d1dd122a" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+import fromBase64 from dw::core::Binaries
+output application/json
+---
+read(fromBase64((payload.token splitBy ".")[1]))]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<ee:transform doc:name="Set uriParams, inputPayload" doc:id="8c96c116-4867-441b-8caa-54bf42cb7732" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="uriParams" ><![CDATA[%dw 2.0
+output application/json
+---
+payload.sid]]></ee:set-variable>
+				<ee:set-variable variableName="inputPayload" ><![CDATA[%dw 2.0
+output application/json
+---
+
+payload]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<scatter-gather doc:name="Scatter-Gather" doc:id="3ec77feb-4fd6-4b47-9604-b9b7a15988f4" >
+			<route >
+				<flow-ref doc:name="DeleteAuthSessionSub_Flow" doc:id="9b195f21-4691-4837-bc96-0b406f043c4a" name="DeleteAuthSessionSub_Flow"/>
+			</route>
+			<route >
+				<flow-ref doc:name="s-spineDeleteTokenSub_Flow" doc:id="788a1e0b-2392-41b1-85b5-b46178dc91a6" name="s-spineDeleteTokenSub_Flow"/>
+			</route>
+		</scatter-gather>
+		
+	</flow>
+	<sub-flow name="DeleteAuthSessionSub_Flow" doc:id="aee77410-261f-48f4-a063-6bfdea0741b3" >
+		<ee:transform doc:name="set logMessage and tracePoint" doc:id="b031b3ca-4d8e-4749-b475-b8da6f38d9a3" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="lf_anyTracepoint" ><![CDATA["BEFORE_REQUEST"]]></ee:set-variable>
+				<ee:set-variable variableName="lf_logMessage" ><![CDATA["Invoking salesforce Delete Auth for the sid: " ++ vars.inputPayload.sid default null]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="any-logger-flow" doc:id="a27b71d9-c427-4d9c-9af9-64f230786dd6" name="any-logger-flow"/>
+		<salesforce:invoke-apex-rest-method doc:name="Delete Auth Session" doc:id="c7be4206-a611-4cb5-b4a1-2caa33ba4e11" config-ref="Salesforce_Config" className="TH_IdentityManager" methodName="deleteAuthSessions^/UserSessions/*^HttpPost^void^">
+					<salesforce:request><![CDATA[#[vars.inputPayload]]]></salesforce:request>
+				</salesforce:invoke-apex-rest-method>
+		<ee:transform doc:name="set logMessage and tracePoint" doc:id="bf3211db-1467-4195-9860-19a903cc6f86" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="lf_anyTracepoint" ><![CDATA[
+"AFTER_REQUEST"]]></ee:set-variable>
+				<ee:set-variable variableName="lf_logMessage" ><![CDATA["Successfully deleted Auth in Salesforce for the sid: " ++ vars.inputPayload.sid default null]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="any-logger-flow" doc:id="78168c89-9734-4b32-b02b-baa7055569ac" name="any-logger-flow"/>
+	</sub-flow>
+	<sub-flow name="s-spineDeleteTokenSub_Flow" doc:id="05a47baf-72f2-4b13-b4ec-5eacf3bc1a1f" >
+		<until-successful maxRetries="${until.retries}" doc:name="Until Successful" doc:id="a61a5b37-06d9-43ae-92ca-92a6d75012df" millisBetweenRetries="${until.millisBetweenRetries}">
+					<try doc:name="Try" doc:id="f1a74a4d-90ee-4032-b213-4b7b15b6ae16">
+				<ee:transform doc:name="set logMessage and tracePoint" doc:id="85674a6d-5e03-40a0-8c91-b26db50817ce" >
+					<ee:message >
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="lf_anyTracepoint" ><![CDATA["BEFORE_REQUEST"]]></ee:set-variable>
+						<ee:set-variable variableName="lf_logMessage" ><![CDATA["Invoking s-spineAuth invalidate token for the sid: " ++ vars.inputPayload.sid default null]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+				<flow-ref doc:name="any-logger-flow" doc:id="d6fb057d-b946-4f8d-b3c8-d4037e0a62e1" name="any-logger-flow"/>
+				<http:request method="${s-spine-auth.deleteToken.method}" doc:name="Invoke s-spine-auth DELETE invalidate token" doc:id="36375c23-c111-4c3e-92b5-c67aa4d2a58f" path="${s-spine-auth.deleteToken.resourcePath}" config-ref="s-spine-auth-http-request-config" responseTimeout="${s-spine-auth.deleteToken.requestTimeout}">
+					<reconnect />
+					<http:body><![CDATA[#[vars.inputPayload]]]></http:body>
+					<http:uri-params><![CDATA[#[output application/java
+---
+{
+	"id" : vars.uriParams
+}]]]></http:uri-params>
+					<http:response-validator>
+						<http:success-status-code-validator values="0 .. 599" />
+					</http:response-validator>
+				</http:request>
+				<ee:transform doc:name="set logMessage and tracePoint" doc:id="451a114e-7290-479a-98d7-40ea537c6e9b">
+					<ee:message>
+					</ee:message>
+					<ee:variables>
+						<ee:set-variable variableName="lf_anyTracepoint"><![CDATA[
+"AFTER_REQUEST"]]></ee:set-variable>
+						<ee:set-variable variableName="lf_logMessage"><![CDATA["Successfully invalidate token in s-spineAuth for the sid: " ++ vars.inputPayload.sid default null]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+				<flow-ref doc:name="any-logger-flow" doc:id="5b305fbb-3f74-46b1-850c-da9b09ef441f" name="any-logger-flow"/>
+				<error-handler ref="retry-error-handler" />
+				</try>
+				</until-successful>
+	</sub-flow>
+</mule>

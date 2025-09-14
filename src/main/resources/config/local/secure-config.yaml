@@ -1,0 +1,14 @@
+# Secured Properties
+
+tls:
+  listener:
+    type: "JKS"
+    path: "certs/th-uk-mule-listener-keystore-non-prod.jks"
+    keyPassword: "![yzzifFgTW3OaMtKGzlGIAOMroUSsz4CRCEltOtfNZao=]"
+    password: "![yzzifFgTW3OaMtKGzlGIAOMroUSsz4CRCEltOtfNZao=]"
+
+  
+salesforce-config:
+  keyPass: "![pKQsLImJ0USNqwW9YFoT2+42zkApSRRmVUozF9ISB6Y=]"
+  consumerKey:    "![iaHy7QK8PqFeWSmOG7swgpomkJnWEsd9NdKdUifFIoTlQKIN0L03TIOLPfu4WeH2lnnemSUBa588hLaGwUC//sK5hhFnS/fg5Bdu0PGr2LtTHn2e/CzV/S3XfYlrZKXq]"
+  

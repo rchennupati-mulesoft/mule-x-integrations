@@ -1,0 +1,11 @@
+# Secured Properties
+
+tls:
+  listener:
+    type: "JKS"
+    path: "certs/th-uk-mule-listener-keystore-non-prod.jks"
+    keyPassword: "![yzzifFgTW3OaMtKGzlGIAOMroUSsz4CRCEltOtfNZao=]"
+    password: "![yzzifFgTW3OaMtKGzlGIAOMroUSsz4CRCEltOtfNZao=]"
+    
+
+

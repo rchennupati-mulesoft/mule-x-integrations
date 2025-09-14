@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<http:listener-config name="x-tech-integrations-v1-httpListenerConfig">
+        <http:listener-connection host="${https.host}" port="${https.port}" protocol="HTTPS">
+			<tls:context>
+				<tls:key-store type="${secure::tls.listener.type}"
+					path="${secure::tls.listener.path}" keyPassword="${secure::tls.listener.keyPassword}"
+					password="${secure::tls.listener.password}" />
+			</tls:context>
+		</http:listener-connection>
+    </http:listener-config>
+    <apikit:config name="x-tech-integrations-v1-config" api="resource::6c48d424-a38d-4f7a-b104-3ef6b4bc0349:x-tech-integrations-v1-api:1.0.0:raml:zip:x-tech-integrations-v1.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+	<secure-properties:config
+		name="secure-properties-config" doc:name="Secure Properties Config"
+		doc:id="e0703eab-ae9d-405f-9ad2-c3a9fd03f5bc"
+		file="config/${mule.env}/secure-config.yaml"
+		key="${mule.key}" />  
+	<!-- <tls:context name="sds-tls-context" doc:name="TLS Context"
+		doc:id="84e26c0e-f975-4690-b77d-54c598cd0fd4">
+		<tls:trust-store path="${secure::tls.sds.truststorePath}"
+			password="${secure::tls.sds.storePassword}"
+			type="${secure::tls.sds.storeType}" />
+	</tls:context> --> 
+	<configuration-properties 
+		doc:name="env-configuration-properties" 
+		doc:id="7cd6fbf2-3a4d-498d-8681-919e2d34b126" 
+		file="config/${mule.env}/config.yaml" />
+	<configuration-properties 
+		doc:name="global-configuration-properties" 
+		doc:id="c6194703-835e-4287-92b1-1283f87c178e" 
+		file="config/global/config.yaml" /> 
+	 <import doc:name="common-framework-error-common" doc:id="1bde90ae-443a-446e-9c75-1d6babacdc30" file="error-common.xml" />
+	<import doc:name="common-api-global-config" doc:id="00d542c0-1a31-4a5d-be00-31550bb81f78" file="logging-common.xml" />
+	 <salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="c422d459-00d7-4843-94e1-bedb2a13506b" fetchAllApexRestMetadata="true">
+	 
+		<salesforce:jwt-connection consumerKey="${secure::salesforce-config.consumerKey}" keyStore="${salesforce-config.keyStorePath}" storePassword="${secure::salesforce-config.keyPass}" principal="${salesforce-config.principal}" audienceUrl="${salesforce-config.audienceUrl}" tokenEndpoint="${salesforce-config.tokenEndpoint}"/>
+	</salesforce:sfdc-config>
+	<http:request-config name="s-spine-auth-http-request-config" doc:name="HTTP Request configuration" doc:id="ecffdc1d-6fdc-4a79-acb4-27fd5b6162d1" basePath="${s-spine-auth.http.basePath}" >
+		<http:request-connection protocol="HTTPS" host="${s-spine-auth.http.host}" port="${s-spine-auth.http.port}" >
+			<reconnection >
+				<reconnect />
+			</reconnection>
+		</http:request-connection>
+	</http:request-config>
+	 
+</mule>

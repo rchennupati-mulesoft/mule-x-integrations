@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	
+	
+	<error-handler name="retry-error-handler"
+		doc:id="fe210a77-6806-4525-bf2c-b7a554f84a9d">
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="On Error Propagate (Technical)"
+			doc:id="45be0ea3-7ca0-4dc7-9d43-ddc3bc761ff9"
+			type="HTTP:CONNECTIVITY, HTTP:SERVICE_UNAVAILABLE, HTTP:TIMEOUT, STREAM_MAXIMUM_SIZE_EXCEEDED">
+			<flow-ref doc:name="error-logger-flow" doc:id="765dccde-3e42-4a1d-beac-01fa5b2cb45c" name="error-logger-flow"/>
+
+		</on-error-propagate>
+		<on-error-continue enableNotifications="true"
+			logException="true" doc:name="On Error Continue (Any)"
+			doc:id="8dbda5e9-b2bb-4aec-9a51-8665a76b2dde" type="ANY">
+			<flow-ref doc:name="error-logger-flow" doc:id="3c2f97f0-e66e-494f-bc73-6d1bda46684f" name="error-logger-flow"/>
+		</on-error-continue>
+
+	</error-handler>
+
+</mule>
